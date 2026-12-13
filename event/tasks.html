@@ -1,0 +1,119 @@
+<!--
+QUESTAO (do evento para o codigo)
+Uma pagina guarda uma lista de tarefas: o usuario digita a tarefa e clica em
+"Adicionar" ou aperta Enter. Clicar em uma tarefa marca como feita. O botao
+"Limpar" apaga todas.
+
+1. Antes do codigo, liste cada evento: elemento, evento, funcao e reacao.
+2. Escreva o programa em JavaScript.
+3. Sem executar, diga o que aparece na tela depois de cada passo:
+   a) clica em Adicionar com o campo vazio
+   b) digita "Estudar" e aperta Enter
+   c) digita "Treinar" e clica em Adicionar
+   d) clica na tarefa Estudar
+   e) clica de novo na tarefa Estudar
+   f) clica em Limpar
+4. Qual a diferenca entre adicionar e adicionar() dentro do addEventListener?
+
+RESPOSTA DO ITEM 1
+
+Elemento            Evento     Funcao         Reacao
+botao Adicionar     click      adicionar      cria a tarefa e atualiza o total
+campo de texto      keydown    teclaApertada  se a tecla for Enter, chama adicionar
+cada tarefa         click      concluir       risca a tarefa e diminui o total
+botao Limpar        click      limpar         apaga as tarefas e zera o total
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Tarefas</title>
+</head>
+<body>
+
+<input id="campo">
+<button id="adicionar">Adicionar</button>
+<button id="limpar">Limpar</button>
+<p id="total">Pendentes: 0</p>
+<ul id="lista"></ul>
+
+<script>
+// getElementById busca o elemento da pagina pelo id
+
+const campo = document.getElementById("campo");
+const lista = document.getElementById("lista");
+const total = document.getElementById("total");
+
+let pendentes = 0; // let: pode mudar. const: nao pode
+
+// Reacoes: funcoes que so executam quando o evento acontece
+
+function adicionar() {
+  if (campo.value === "") {
+    total.textContent = "Digite uma tarefa";
+    return;
+  }
+  const tarefa = document.createElement("li"); // Cria um item de lista
+  tarefa.textContent = campo.value;
+  tarefa.addEventListener("click", concluir); // Cada tarefa tambem reage ao clique
+  lista.appendChild(tarefa);
+  campo.value = "";
+  pendentes = pendentes + 1;
+  mostrarTotal();
+}
+
+// O navegador envia um objeto com os dados do evento
+
+function teclaApertada(evento) {
+  if (evento.key === "Enter") {
+    adicionar();
+  }
+}
+
+function concluir(evento) {
+  const tarefa = evento.target; // target: o elemento que recebeu o clique
+  if (tarefa.style.textDecoration === "line-through") {
+    return; // Ja estava feita
+  }
+  tarefa.style.textDecoration = "line-through"; // Texto riscado
+  pendentes = pendentes - 1;
+  mostrarTotal();
+}
+
+function limpar() {
+  lista.innerHTML = "";
+  pendentes = 0;
+  mostrarTotal();
+}
+
+function mostrarTotal() {
+  total.textContent = "Pendentes: " + pendentes;
+}
+
+// Registro: liga o evento de cada elemento a uma funcao
+
+document.getElementById("adicionar").addEventListener("click", adicionar);
+document.getElementById("limpar").addEventListener("click", limpar);
+campo.addEventListener("keydown", teclaApertada);
+</script>
+
+</body>
+</html>
+
+<!--
+RESPOSTA DO ITEM 3
+
+a) "Digite uma tarefa", lista vazia
+b) lista: Estudar. Pendentes: 1
+c) lista: Estudar, Treinar. Pendentes: 2
+d) Estudar fica riscada. Pendentes: 1
+e) nada muda, ela ja estava feita. Pendentes: 1
+f) lista vazia. Pendentes: 0
+
+RESPOSTA DO ITEM 4
+
+adicionar, sem parenteses, entrega a funcao para o navegador chamar quando o
+clique acontecer. adicionar() executaria a funcao na hora do registro, antes de
+qualquer clique. Quem controla a ordem eh o usuario, nao o programa.
+-->
